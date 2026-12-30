@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   
   --color-brand: #3a86ff;
@@ -15,7 +15,7 @@
 
 @layer base {
   body {
-    @apply bg-[#1a1c2c] text-slate-100 antialiased;
+    @apply bg-[#f8fbff] text-[#172b4d] antialiased;
     font-family: var(--font-sans);
     background-image: 
       radial-gradient(circle at 20% 20%, rgba(58, 134, 255, 0.05) 0%, transparent 40%),
@@ -50,3 +50,71 @@
     animation: shake 0.2s ease-in-out 0s 2;
   }
 }
+
+/* Bosco UI shell: bright classroom interface, immersive original battle surface. */
+.bosco-shell { color: #172b4d; background: #f8fbff; border-top: 4px solid #1677ed; }
+.bosco-light { --color-brand: #0b65d4; --color-brand-hover: #1260c4; --color-accent: #9b3569; --color-accent-hover: #7d2954; }
+.bosco-light .card { background: #fff; border: 1px solid #dce7f3; border-radius: 20px; box-shadow: 0 12px 40px rgba(23,43,77,.08); }
+.bosco-light .dungeon-panel { background: #f8fbff; border-color: #dce7f3; box-shadow: none; }
+.bosco-light :is(h1,h2,h3).text-white { color: #071747; text-shadow: none; }
+.bosco-light .text-white:not(button):not(svg):not([class*="bg-brand"]):not([class*="bg-accent"]):not([class*="bg-purple-600"]):not([class*="bg-orange-500"]):not([class*="bg-green-500"]) { color: #172b4d; }
+.bosco-light :is(.text-slate-200,.text-slate-300,.text-slate-400,.text-slate-500,.text-slate-600) { color: #526b87; }
+.bosco-light :is(.bg-slate-700,.bg-slate-800,.bg-slate-900,.bg-slate-950,[class*="bg-slate-800/"],[class*="bg-slate-900/"],[class*="bg-purple-950/"]) { background: #eaf4ff; }
+.bosco-light :is(.border-slate-600,.border-slate-700,.border-slate-800,[class*="border-slate-700/"],[class*="border-slate-800/"]) { border-color: #dce7f3; }
+.bosco-light :is(input,select,textarea) { background: #fff; border-color: #91a8c4; color: #172b4d; min-width: 0; }
+.bosco-light input::placeholder { color: #526b87; opacity: 1; }
+.bosco-light :is(.text-green-400,.text-green-500) { color: #087453; }
+.bosco-light :is(.text-red-200,.text-red-400,.text-red-500) { color: #b42318; }
+.bosco-light :is(.text-orange-400,.text-orange-500) { color: #985000; }
+.bosco-light :is(.text-purple-400,.text-purple-500) { color: #6941a5; }
+.bosco-light .text-blue-400 { color: #1260c4; }
+.bosco-light .text-warning { color: #8b5900; }
+.bosco-light .btn-primary { background: #0b65d4; border: 1px solid #0b65d4; color: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(11,101,212,.18); }
+.bosco-light .btn-secondary { background: #fff; border: 1px solid #a4b8cf; color: #1260c4; border-radius: 12px; box-shadow: none; }
+.bosco-light .btn-primary:is(.bg-green-600) { background: #087453; border-color: #087453; }
+.bosco-light .btn-primary:is(.bg-orange-600) { background: #985000; border-color: #985000; }
+.bosco-light .btn-primary:is(.bg-purple-600) { background: #6841a5; border-color: #6841a5; }
+.bosco-light .btn-secondary:hover { background: #edf5ff; color: #1260c4; }
+.bosco-light button:is(.bg-slate-700,.bg-slate-800):hover { background: #dceafa; color: #071747; }
+.bosco-light button.text-slate-400:hover,.bosco-light button.text-slate-500:hover { color: #1260c4; }
+.bosco-light .bosco-emblem { background: #0b65d4; border-color: #c7e0ff; box-shadow: 0 8px 24px rgba(11,101,212,.16); }
+.bosco-camp h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.055em; }
+.bosco-light .bosco-mode { position: relative; min-height: 138px; gap: 10px; padding: 24px 14px; }
+.bosco-light .bosco-mode:not(.bosco-mode-primary) { background: #fff; color: #172b4d; border-color: #a4b8cf; box-shadow: none; }
+.bosco-light .bosco-mode:not(.bosco-mode-primary):hover { border-color: #0b65d4; background: #f1f7ff; }
+.bosco-mode-group svg { color: #1260c4; }
+.bosco-mode-versus svg { color: #985000; }
+.bosco-mode-teacher svg { color: #6941a5; }
+.bosco-light .bosco-mode div { opacity: 1; }
+.bosco-light .bosco-records { margin-inline: auto; color: #1260c4; }
+.bosco-light .card button { min-height: 44px; }
+.bosco-light .card input { min-height: 44px; }
+.bosco-shell :is(button,input,select,textarea,[tabindex]):focus-visible { outline: 3px solid #1260c4; outline-offset: 3px; }
+.bosco-dungeon { background: #1a1c2c; color: #f1f5f9; border-color: #1a1c2c; }
+.bosco-dungeon :is(button,input,select,textarea,[tabindex]):focus-visible { outline-color: #9bc7f5; }
+.bosco-game-card .text-slate-500 { color: #a4b8cf; }
+.bosco-game-card button { min-height: 44px; }
+@media (max-width: 639px) {
+  .bosco-light .card { padding: 22px 18px; }
+  .bosco-camp .grid { gap: 12px; }
+  .bosco-light .bosco-mode { min-height: 108px; padding: 14px 10px; }
+  .bosco-light .bosco-mode .text-xl { font-size: 1rem; }
+  .bosco-camp .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bosco-light .card input { font-size: 14px; }
+  .bosco-game-card { padding: 18px 14px; }
+  .bosco-hud { gap: 6px; }
+  .bosco-hud > div:is(:first-child,:last-child) { width: 29%; min-width: 0; }
+  .bosco-hud > div:is(:first-child,:last-child) .w-32 { width: 100%; }
+  .bosco-hud > div:nth-child(2) { padding-inline: 10px; }
+  .bosco-light .card.h-\[700px\] { height: auto; min-height: 700px; }
+}
+@media(prefers-reduced-motion: reduce){ .bosco-shell * { scroll-behavior: auto; } .bosco-shell .animate-pulse { animation: none; } }
+/* Accessible light-surface text for selected settings, lobby choices and controls. */
+.bosco-light .card :is(h1,h2,h3) { filter: none; }
+.bosco-light .card input[class] { background: #fff; border-color: #91a8c4; }
+.bosco-light .card button.text-white:is([class*="bg-brand/"],[class*="bg-accent/"],[class*="bg-orange-500/"]) { color: #172b4d; }
+.bosco-light .card button.bg-orange-500 { background: #985000; color: #fff; }
+.bosco-light .card button.bg-purple-600 { background: #1260c4; color: #fff; }
+.bosco-light .card button.bg-red-600 { background: #b42318; color: #fff; }
+.bosco-light .card button.bg-red-600:hover { background: #931d18; }
+.bosco-light .bosco-mode div { word-break: keep-all; overflow-wrap: anywhere; }

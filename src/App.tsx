@@ -550,7 +550,7 @@ export default function App() {
   }, [roomToView, enteredRoomPassword]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className={`bosco-shell min-h-screen flex items-center justify-center p-4 ${screen === 'game' ? 'bosco-dungeon' : 'bosco-light'}`}>
       <div className="w-full max-w-2xl">
         <AnimatePresence mode="wait">
           {screen === 'main' && (
@@ -559,7 +559,7 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.2 }}
-              className="card text-center relative overflow-hidden"
+              className="card bosco-camp text-center relative overflow-hidden"
             >
               <div className="absolute -top-12 -right-12 p-8 opacity-5 rotate-12 text-blue-500">
                 <Sword size={240} />
@@ -572,14 +572,14 @@ export default function App() {
                 <motion.div 
                   animate={{ y: [0, -10, 0] }}
                   transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                  className="p-6 bg-slate-800 rounded-full border-4 border-slate-700 shadow-[0_0_30px_rgba(58,134,255,0.3)]"
+                  className="bosco-emblem p-6 rounded-full border-4"
                 >
                   <Sword className="text-white w-12 h-12" />
                 </motion.div>
               </div>
 
               <div className="inline-block px-4 py-1 bg-brand/20 text-brand text-[10px] font-black rounded-full mb-4 uppercase tracking-[0.2em] border border-brand/30">
-                Dungeon of Proportions
+                보스코쌤 · 6학년 수학
               </div>
 
               <h1 className="text-4xl sm:text-6xl font-black text-white mb-2 tracking-tighter drop-shadow-lg">
@@ -590,7 +590,7 @@ export default function App() {
               <div className="grid sm:grid-cols-2 gap-6">
                 <button 
                   onClick={startSingleMode}
-                  className="btn-primary group flex flex-col items-center gap-4 p-8"
+                  className="btn-primary bosco-mode bosco-mode-primary group flex flex-col items-center gap-4 p-8"
                 >
                   <Sword size={32} />
                   <div className="text-xl font-black tracking-tight">솔로 레이드 (1인)</div>
@@ -598,7 +598,7 @@ export default function App() {
                 </button>
                 <button 
                   onClick={showGroupSetup}
-                  className="btn-secondary group flex flex-col items-center gap-4 p-8"
+                  className="btn-secondary bosco-mode bosco-mode-group group flex flex-col items-center gap-4 p-8"
                 >
                   <Users size={32} />
                   <div className="text-xl font-black tracking-tight">연합 길드 (모둠)</div>
@@ -606,7 +606,7 @@ export default function App() {
                 </button>
                 <button 
                   onClick={() => setScreen('setup-vs')}
-                  className="btn-primary bg-orange-600 border-orange-700 shadow-orange-900/20 group flex flex-col items-center gap-4 p-8 sm:col-span-1"
+                  className="btn-primary bosco-mode bosco-mode-versus group flex flex-col items-center gap-4 p-8 sm:col-span-1"
                 >
                   <Zap size={32} />
                   <div className="text-xl font-black tracking-tight">아레나 대결</div>
@@ -614,7 +614,7 @@ export default function App() {
                 </button>
                 <button 
                   onClick={() => setScreen('teacher')}
-                  className="btn-secondary bg-purple-600 border-purple-700 shadow-purple-900/20 group flex flex-col items-center gap-4 p-8 sm:col-span-1"
+                  className="btn-secondary bosco-mode bosco-mode-teacher group flex flex-col items-center gap-4 p-8 sm:col-span-1"
                 >
                   <GraduationCap size={32} />
                   <div className="text-xl font-black tracking-tight">교사용 도구</div>
@@ -674,7 +674,7 @@ export default function App() {
 
               <button 
                 onClick={() => { setMode('single'); openRanking('single'); }}
-                className="mt-8 text-slate-500 hover:text-white font-black flex items-center justify-center gap-2 transition-colors uppercase text-xs tracking-widest"
+                className="bosco-records mt-8 text-slate-500 hover:text-white font-black flex items-center justify-center gap-2 transition-colors uppercase text-xs tracking-widest"
               >
                 <Medal size={16} /> 내 기록
               </button>
@@ -895,10 +895,10 @@ export default function App() {
               key="game"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="card min-h-[650px] flex flex-col p-6 sm:p-10"
+              className="card bosco-game-card min-h-[650px] flex flex-col p-6 sm:p-10"
             >
               {/* Top HUD */}
-              <div className="flex justify-between items-start mb-8">
+              <div className="bosco-hud flex justify-between items-start mb-8">
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2 text-blue-400 font-black text-xs uppercase tracking-widest">
                     {mode === 'versus' ? vsNames[0] : `Hero Level ${stats.level}`} {mode !== 'versus' && <User size={14} />}
