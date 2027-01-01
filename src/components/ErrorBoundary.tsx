@@ -7,21 +7,15 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  error: Error | null;
 }
 
 export class ErrorBoundary extends React.Component<Props, State> {
   public override state: State = {
-    hasError: false,
-    error: null
+    hasError: false
   };
 
-  public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
-  }
-
-  public override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("Uncaught application error:", error, errorInfo);
+  public static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
   public override componentDidMount() {
@@ -34,16 +28,12 @@ export class ErrorBoundary extends React.Component<Props, State> {
     window.removeEventListener('unhandledrejection', this.handlePromiseRejection);
   }
 
-  private handleGlobalError = (event: ErrorEvent) => {
-    this.setState({ hasError: true, error: event.error || new Error(event.message) });
+  private handleGlobalError = () => {
+    this.setState({ hasError: true });
   };
 
-  private handlePromiseRejection = (event: PromiseRejectionEvent) => {
-    const reason = event.reason;
-    this.setState({
-      hasError: true,
-      error: reason instanceof Error ? reason : new Error(String(reason))
-    });
+  private handlePromiseRejection = () => {
+    this.setState({ hasError: true });
   };
 
   public override render() {
@@ -60,9 +50,9 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 데이터베이스 조회 중 또는 네트워크 불안정으로 인해 오류가 감지되었습니다.
               </p>
             </div>
-            <pre className="p-4 bg-slate-950 rounded-xl border border-slate-800 text-[10px] text-red-400 font-mono text-left max-h-36 overflow-auto whitespace-pre-wrap custom-scrollbar">
-              {this.state.error?.message || '알 수 없는 시공간 왜곡 현상'}
-            </pre>
+            <p role="alert" className="text-sm text-slate-200">
+              연결 상태를 확인해 주세요. 다시 시도하면 현재 화면을 새로 불러옵니다.
+            </p>
             <div className="flex gap-2.5 pt-2">
               <button
                 onClick={() => {
@@ -75,7 +65,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               </button>
               <button
                 onClick={() => {
-                  this.setState({ hasError: false, error: null });
+                  this.setState({ hasError: false });
                   window.location.hash = '';
                   window.location.reload();
                 }}

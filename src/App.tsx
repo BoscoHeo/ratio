@@ -160,6 +160,7 @@ export default function App() {
   const [roomToView, setRoomToView] = useState('');
   const [currentScoreId, setCurrentScoreId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [progressStatus, setProgressStatus] = useState<'pending' | 'saved' | 'failed'>('pending');
   const [hasUploaded, setHasUploaded] = useState(false);
   const [roomPassword, setRoomPassword] = useState(''); // for room creation
   const [enteredRoomPassword, setEnteredRoomPassword] = useState(''); // for viewing existing room
@@ -209,6 +210,8 @@ export default function App() {
   // Real-time progress synchronization with the teacher's dashboard
   useEffect(() => {
     if (activeRoom && currentScoreId && playerName.trim() && (screen === 'student-lobby' || screen === 'game' || screen === 'result')) {
+      let current = true;
+      setProgressStatus('pending');
       const uploader = async () => {
         const scoreVal = mode === 'single' ? singleScore : (mode === 'versus' ? playerScores[1] : totalGroupScore);
         try {
@@ -219,14 +222,17 @@ export default function App() {
             mode,
             roomCode: activeRoom
           });
+          if (current) setProgressStatus('saved');
           setHasUploaded(true);
-          console.log("Real-time score sync completed:", scoreVal);
         } catch (e) {
-          console.error("Real-time score sync failed:", e);
+          if (current) setProgressStatus('failed');
         }
       };
       const timer = setTimeout(uploader, 300);
-      return () => clearTimeout(timer);
+      return () => {
+        current = false;
+        clearTimeout(timer);
+      };
     }
   }, [screen, activeRoom, currentScoreId, playerName, singleScore, playerScores, mode, stats.level, totalGroupScore]);
 
@@ -243,7 +249,7 @@ export default function App() {
           setScreen('main');
         }
       }, (err) => {
-        console.error("Error listening to score document:", err);
+        console.error("Error listening to score document");
         setActiveRoom(null);
         setCurrentScoreId(null);
         setHasUploaded(false);
@@ -295,7 +301,7 @@ export default function App() {
       setShowPasswordChange(false);
       setNewRoomPassword('');
     } catch (e: any) {
-      alert(`비밀번호 변경 실패: ${e?.message || '오류가 발생했습니다.'}`);
+      alert('비밀번호 변경에 실패했습니다. 현재 비밀번호와 네트워크 연결을 확인해 주세요.');
     } finally {
       setIsSaving(false);
     }
@@ -480,7 +486,7 @@ export default function App() {
       setLeaderboards(results);
       setScreen('teacher-dashboard');
     } catch (err) {
-      console.error("Room creation error:", err);
+      console.error("Room creation error");
       alert('방 개설/진입 중 오류가 발생했습니다.');
     } finally {
       setIsSaving(false);
@@ -508,7 +514,7 @@ export default function App() {
         alert('해당 방 코드를 찾을 수 없습니다. 코드를 다시 확인해주세요.');
       }
     } catch (err) {
-      console.error("Join room error:", err);
+      console.error("Join room error");
       alert('방 접속 중 오류가 발생했습니다.');
     } finally {
       setIsSaving(false);
@@ -542,7 +548,7 @@ export default function App() {
       setLeaderboards(results);
       setScreen('teacher-dashboard');
     } catch (err) {
-      console.error("View room error:", err);
+      console.error("View room error");
       alert('방 데이터 조회 중 오류가 발생했습니다.');
     } finally {
       setIsSaving(false);
@@ -713,11 +719,11 @@ export default function App() {
               </p>
 
               <div className="dungeon-panel border-green-500/30 mb-8 text-left">
-                  <label className="block text-[10px] font-black text-green-400 uppercase tracking-widest mb-3">별명 입력 (선생님이 구분할 수 있는 이름)</label>
+                  <label className="block text-[10px] font-black text-green-400 uppercase tracking-widest mb-3">별명 입력 (선생님과 정한 별명만 입력하세요)</label>
                   <input 
                     value={playerName}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="예: 홍길동 (3학년 1반)"
+                    placeholder="예: 별빛용사"
                     className="w-full bg-slate-900 p-4 rounded-xl border-2 border-slate-700 outline-none focus:border-green-500 transition-all text-lg font-black text-white placeholder-slate-600"
                   />
               </div>
@@ -1096,16 +1102,17 @@ export default function App() {
               {mode !== 'versus' && (
                 <div className="mb-10 dungeon-panel border-brand/30 border-2">
                   <label className="block text-[10px] font-black text-brand uppercase tracking-widest mb-3">
-                    {activeRoom ? `명예의 전당 등록 (${activeRoom} 자동 백업 완)` : '전설의 비석에 이름 새기기'}
+                    {activeRoom ? `명예의 전당 등록 (${activeRoom})` : '전설의 비석에 이름 새기기'}
                   </label>
                   <div className="flex gap-2">
                     <input 
                       value={playerName}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter Hero Name..."
+                      placeholder="영웅 별명"
                       className="flex-1 bg-slate-900 p-4 rounded-xl border border-slate-700 outline-none focus:border-brand transition-all text-lg font-bold text-white"
                     />
                     <button 
+                      aria-label={activeRoom ? '명예의 전당에 별도 기록 추가' : '명예의 전당에 점수 등록'}
                       onClick={submitScore}
                       disabled={!playerName.trim() || isSaving}
                       className="bg-brand text-white px-6 rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-lg flex items-center justify-center disabled:opacity-50"
@@ -1114,8 +1121,12 @@ export default function App() {
                     </button>
                   </div>
                   {activeRoom && (
-                    <div className="text-[10px] text-green-400 font-bold mt-2 flex items-center gap-1 justify-center">
-                      <CheckCircle2 size={12} /> 선생님 대시보드({activeRoom})에 점수가 실시간 전달 및 자동 백업되었습니다!
+                    <div role="status" className="text-sm font-bold mt-2">
+                      {!playerName.trim() || !currentScoreId ? '자동 저장을 확인할 수 없습니다.' :
+                        progressStatus === 'saved' ? '학습방에 현재 점수를 저장했습니다.' :
+                        progressStatus === 'failed' ? '점수를 저장하지 못했습니다. 연결을 확인하고 선생님께 결과를 보여 주세요.' :
+                        '학습방에 점수를 저장하는 중입니다.'}
+                      <div className="mt-1 font-normal">전송 버튼을 누르면 별도 기록이 추가됩니다.</div>
                     </div>
                   )}
                 </div>
@@ -1369,7 +1380,7 @@ export default function App() {
                           setLeaderboards([]);
                           alert('모든 학생 데이터가 초기화되었습니다.');
                         } catch (error: any) {
-                          alert(`전체 삭제 실패: ${error?.message || '오류가 발생했습니다.'}`);
+                          alert('전체 삭제에 실패했습니다. 학습방을 새로 확인한 뒤 다시 시도해 주세요.');
                         } finally {
                           setIsSaving(false);
                         }
@@ -1445,7 +1456,7 @@ export default function App() {
                                     setLeaderboards(prev => prev.filter(item => item.id !== entry.id));
                                     setDeletingId(null);
                                   } catch (error: any) {
-                                    alert(`삭제 실패: ${error?.message || '오류가 발생했습니다.'}`);
+                                    alert('삭제에 실패했습니다. 점수 목록을 확인한 뒤 다시 시도해 주세요.');
                                   }
                                 }
                               }}

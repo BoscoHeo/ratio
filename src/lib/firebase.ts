@@ -17,50 +17,6 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 import { ScoreEntry } from '../types';
 
-enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
-}
-
-interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
-function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: null,
-      email: null,
-      emailVerified: null,
-      isAnonymous: null,
-      tenantId: null,
-      providerInfo: []
-    },
-    operationType,
-    path
-  };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
-}
-
 // 에뮬레이터는 명시적으로 요청한 로컬 개발 화면에서만 연결한다.
 const useEmulators = import.meta.env.VITE_USE_EMULATORS === 'true' && ['localhost', '127.0.0.1'].includes(location.hostname);
 const app = initializeApp(useEmulators ? { ...firebaseConfig, projectId: 'demo-ratio-security', apiKey: 'emulator-test-api-key' } : firebaseConfig);
@@ -119,8 +75,8 @@ export const saveScore = async (entry: Omit<ScoreEntry, 'id' | 'timestamp'>) => 
   try {
     const cleanData = await scoreData(entry);
     await addDoc(collection(db, path), cleanData);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+  } catch {
+    throw new Error('점수를 저장하지 못했습니다.');
   }
 };
 
@@ -154,9 +110,8 @@ export const getLeaderboard = async (gameMode: 'single' | 'group' | 'versus', ro
     }
 
     return results.filter(row => row.mode === gameMode).sort((a,b) => b.score-a.score);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, path);
-    return [];
+  } catch {
+    throw new Error('점수를 불러오지 못했습니다.');
   }
 };
 
@@ -229,13 +184,12 @@ export const syncPlayerProgress = async (
   scoreId: string,
   entry: Omit<ScoreEntry, 'id' | 'timestamp'>
 ) => {
-  const path = `leaderboard/${scoreId}`;
   try {
     const docRef = doc(db, 'leaderboard', scoreId);
     const cleanData = await scoreData(entry);
     await setDoc(docRef, cleanData);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+  } catch {
+    throw new Error('점수를 저장하지 못했습니다.');
   }
 };
 
